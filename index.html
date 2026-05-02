@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PCOD ML Advisor</title>
+    <style>
+        :root {
+            --primary: #5568f2;
+            --secondary: #f4f6ff;
+            --accent: #35b56a;
+            --danger: #f04343;
+            --text: #222;
+            --muted: #555;
+            --border: #d9e0ff;
+            --background: #eef2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 16px 34px rgba(21, 26, 64, 0.08);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        button {
+            border: none;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-right: 10px;
+        }
+
+        .btn-primary { background: var(--primary); }
+        .btn-secondary { background: #7580e5; }
+        .btn-clear { background: #7f8a99; }
+
+        #result {
+            margin-top: 20px;
+            background: var(--secondary);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .sensor-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background: var(--secondary);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            padding: 8px 10px;
+            margin: 4px 2px;
+            min-width: 170px;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .sensor-row {
+                flex-direction: column;
+            }
+
+            .chip {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>PCOD ML Advisor</h1>
+            <p style="margin: 0 0 12px; color: var(--muted);">Enter patient data and get an instant PCOS prediction (no backend edits needed).</p>
+            <div class="sensor-row">
+                <div class="chip" id="pulse-chip">Pulse: --</div>
+                <div class="chip" id="temp-chip">Temperature: --</div>
+                <div class="chip" id="server-chip">Server: 🔌</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Health Details</h2>
+            <div class="grid">
+                <div>
+                    <label for="age">Age (years)</label>
+                    <input type="number" id="age" min="1" max="120" />
+                </div>
+                <div>
+                    <label for="weight">Weight (Kg)</label>
+                    <input type="number" id="weight" min="1" max="300" step="0.1" />
+                </div>
+                <div>
+                    <label for="height">Height (cm)</label>
+                    <input type="number" id="height" min="50" max="250" step="0.1" />
+                </div>
+                <div>
+                    <label for="bmi">BMI</label>
+                    <input type="number" id="bmi" min="10" max="60" step="0.1" />
+                </div>
+                <div>
+                    <label for="pulse">Pulse rate (bpm)</label>
+                    <input type="number" id="pulse" min="30" max="220" step="1" />
+                </div>
+                <div>
+                    <label for="cycle">Cycle (regular=0 / irregular=1)</label>
+                    <select id="cycle">
+                        <option value="0">0 - Regular</option>
+                        <option value="1">1 - Irregular</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="cycle_length">Cycle length (days)</label>
+                    <input type="number" id="cycle_length" min="1" max="100" step="1" />
+                </div>
+
+                <div>
+                    <label for="weight_gain">Weight gain (No=0 / Yes=1)</label>
+                    <select id="weight_gain"><option value="0">0</option><option value="1">1</option></select>
+                </div>
+                <div>
+                    <label for="hair_growth">Hair growth (No=0 / Yes=1)</label>
+                    <select id="hair_growth"><option value="0">0</option><option value="1">1</option></select>
+                </div>
+                <div>
+                    <label for="skin_darkening">Skin darkening (No=0 / Yes=1)</label>
+                    <select id="skin_darkening"><option value="0">0</option><option value="1">1</option></select>
+                </div>
+                <div>
+                    <label for="hair_loss">Hair loss (No=0 / Yes=1)</label>
+                    <select id="hair_loss"><option value="0">0</option><option value="1">1</option></select>
+                </div>
+                <div>
+                    <label for="pimples">Pimples (No=0 / Yes=1)</label>
+                    <select id="pimples"><option value="0">0</option><option value="1">1</option></select>
+                </div>
+                <div>
+                    <label for="fast_food">Fast food (No=0 / Yes=1)</label>
+                    <select id="fast_food"><option value="0">0</option><option value="1">1</option></select>
+                </div>
+                <div>
+                    <label for="exercise">Regular exercise (No=0 / Yes=1)</label>
+                    <select id="exercise"><option value="0">0</option><option value="1">1</option></select>
+                </div>
+            </div>
+            <div style="margin-top:15px;">
+                <button class="btn-primary" type="button" onclick="predict()">Predict Risk</button>
+                <button class="btn-secondary" type="button" onclick="fetchSensorData()">Refresh Sensor</button>
+                <button class="btn-clear" type="button" onclick="clearForm()">Clear</button>
+            </div>
+            <div id="result">Submit data using Predict Risk.</div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Development Notes</h2>
+            <ul style="color: var(--muted); font-size: 0.95rem; padding-left: 20px;">
+                <li>No backend changes required.</li>
+                <li>GET /get_sensor updates pulse and temperature from ESP32.</li>
+                <li>POST /predict sends a JSON payload with the 14 features shown above.</li>
+                <li>Response includes <code>result</code> (0/1) and <code>probability</code> (%).</li>
+            </ul>
+        </div>
+
+        <div class="footer">Built for PCOD_MLAdvisor project • 2026</div>
+    </div>
+
+    <script>
+        const backendUrl = "http://127.0.0.1:5000";
+
+        function setStatus(text, color = "var(--primary)") {
+            const serverChip = document.getElementById('server-chip');
+            serverChip.innerText = `Server: ${text}`;
+            serverChip.style.color = color;
+        }
+
+        function setSensorDisplay(pulse, temperature) {
+            document.getElementById('pulse-chip').innerText = `Pulse: ${pulse}`;
+            document.getElementById('temp-chip').innerText = `Temperature: ${temperature}`;
+            if (document.getElementById('pulse').value.trim() === "") {
+                document.getElementById('pulse').value = pulse;
+            }
+        }
+
+        async function fetchSensorData() {
+            try {
+                const res = await fetch(`${backendUrl}/get_sensor`);
+                if (!res.ok) throw new Error('Bad response');
+                const sensor = await res.json();
+                setSensorDisplay(sensor.pulse || 0, sensor.temperature || 0);
+                setStatus('Online', 'green');
+            } catch (err) {
+                setStatus('Offline', 'red');
+                document.getElementById('result').innerText = 'Could not reach backend server.';
+            }
+        }
+
+        function clearForm() {
+            const ids = [ 'age','weight','height','bmi','pulse','cycle','cycle_length','weight_gain','hair_growth','skin_darkening','hair_loss','pimples','fast_food','exercise'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                else el.value = '';
+            });
+            document.getElementById('result').innerText = 'Form cleared. Enter new data.';
+        }
+
+        function validateInput(data) {
+            for (let key in data) {
+                if (isNaN(data[key])) return `${key} is missing or invalid`;
+            }
+            return null;
+        }
+
+        async function predict() {
+            const data = {
+                "Age (yrs)": Number(document.getElementById("age").value),
+                "Weight (Kg)": Number(document.getElementById("weight").value),
+                "Height(Cm)": Number(document.getElementById("height").value),
+                "BMI": Number(document.getElementById("bmi").value),
+                "Pulse rate(bpm)": Number(document.getElementById("pulse").value),
+                "Cycle(R/I)": Number(document.getElementById("cycle").value),
+                "Cycle length(days)": Number(document.getElementById("cycle_length").value),
+                "Weight gain(Y/N)": Number(document.getElementById("weight_gain").value),
+                "hair growth(Y/N)": Number(document.getElementById("hair_growth").value),
+                "Skin darkening (Y/N)": Number(document.getElementById("skin_darkening").value),
+                "Hair loss(Y/N)": Number(document.getElementById("hair_loss").value),
+                "Pimples(Y/N)": Number(document.getElementById("pimples").value),
+                "Fast food (Y/N)": Number(document.getElementById("fast_food").value),
+                "Reg.Exercise(Y/N)": Number(document.getElementById("exercise").value)
+            };
+
+            const validationError = validateInput(data);
+            if (validationError) {
+                document.getElementById('result').innerText = `⚠️ ${validationError}`;
+                return;
+            }
+
+            document.getElementById('result').innerText = 'Calculating risk...';
+
+            try {
+                const r = await fetch(`${backendUrl}/predict`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const out = await r.json();
+                if (out.error) throw new Error(out.error);
+
+                const riskText = out.result === 1
+                    ? `⚠️ High Risk PCOS (${out.probability}%)`
+                    : `✅ Low Risk PCOS (${out.probability}%)`;
+
+                document.getElementById('result').innerText = riskText;
+                setStatus('Online', 'green');
+            } catch (err) {
+                document.getElementById('result').innerText = `Error predicting: ${err.message}`;
+                setStatus('Offline', 'red');
+            }
+        }
+
+        // Auto refresh sensor at startup and every 8 seconds
+        fetchSensorData();
+        setInterval(fetchSensorData, 8000);
+    </script>
+</body>
+</html>
